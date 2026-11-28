@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.time.Duration;
+import tools.jackson.core.type.TypeReference;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +21,9 @@ public class ShowService {
     private final ShowRepository showRepository;
     private final EventRepository eventRepository;
 
+    private final ShowReadCache cache;
+
+    @Transactional
     public ShowResponse createShow(
             Long eventId,
             CreateShowRequest request
@@ -45,10 +51,17 @@ public class ShowService {
         Show savedShow = showRepository.save(show);
 
         //Return response DTO
+        cache.invalidateAfterCommit(ShowReadCache.showsKey(eventId));
         return mapToResponse(savedShow);
     }
 
+    @Transactional(readOnly = true)
     public List<ShowResponse> getShowsByEventId(Long eventId){
+        return cache.read(ShowReadCache.showsKey(eventId), Duration.ofMinutes(5),
+                new TypeReference<List<ShowResponse>>() {}, () -> loadShows(eventId));
+    }
+
+    private List<ShowResponse> loadShows(Long eventId){
         if(!eventRepository.existsById(eventId)){
             throw new ResourceNotFoundException(
                     "Event not found with id: " + eventId

@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.time.Duration;
+import tools.jackson.core.type.TypeReference;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +24,8 @@ public class SeatService {
     private final SeatRepository seatRepository;
     private final ShowRepository showRepository;
     private final ShowSeatRepository showSeatRepository;
+
+    private final ShowReadCache cache;
 
     @Transactional
     public SeatResponse createSeat(CreateSeatRequest request) {
@@ -69,6 +73,7 @@ public class SeatService {
         showSeat.setStatus(SeatStatus.AVAILABLE);
 
         ShowSeat saved = showSeatRepository.save(showSeat);
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(showId));
 
         return new ShowSeatResponse(
                 saved.getId(),
@@ -84,6 +89,11 @@ public class SeatService {
 
     @Transactional(readOnly = true)
     public List<ShowSeatResponse> getSeatsByShowId(Long showId) {
+        return cache.read(ShowReadCache.seatsKey(showId), Duration.ofSeconds(10),
+                new TypeReference<List<ShowSeatResponse>>() {}, () -> loadSeats(showId));
+    }
+
+    private List<ShowSeatResponse> loadSeats(Long showId) {
 
         if (!showRepository.existsById(showId)) {
             throw new ResourceNotFoundException(

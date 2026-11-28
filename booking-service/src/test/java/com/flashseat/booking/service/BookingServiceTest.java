@@ -31,6 +31,9 @@ class BookingServiceTest {
     @Mock
     private ShowSeatRepository showSeatRepository;
 
+    @Mock
+    private ShowReadCache cache;
+
     @InjectMocks
     private BookingService bookingService;
 
@@ -48,6 +51,9 @@ class BookingServiceTest {
 
         ShowSeat showSeat = new ShowSeat();
         showSeat.setId(showSeatId);
+        var show = new com.flashseat.booking.entity.Show();
+        show.setId(1L);
+        showSeat.setShow(show);
         showSeat.setStatus(SeatStatus.LOCKED);
 
         Booking booking = new Booking();
@@ -104,6 +110,9 @@ class BookingServiceTest {
 
         ShowSeat showSeat = new ShowSeat();
         showSeat.setId(showSeatId);
+        var show = new com.flashseat.booking.entity.Show();
+        show.setId(1L);
+        showSeat.setShow(show);
         showSeat.setStatus(SeatStatus.AVAILABLE);
 
         Booking booking = new Booking();
@@ -152,6 +161,9 @@ class BookingServiceTest {
 
         ShowSeat showSeat = new ShowSeat();
         showSeat.setId(showSeatId);
+        var show = new com.flashseat.booking.entity.Show();
+        show.setId(1L);
+        showSeat.setShow(show);
         showSeat.setStatus(SeatStatus.BOOKED);
 
         Booking booking = new Booking();
@@ -200,6 +212,9 @@ class BookingServiceTest {
 
         ShowSeat showSeat = new ShowSeat();
         showSeat.setId(showSeatId);
+        var show = new com.flashseat.booking.entity.Show();
+        show.setId(1L);
+        showSeat.setShow(show);
         showSeat.setStatus(SeatStatus.LOCKED);
 
         Booking booking = new Booking();

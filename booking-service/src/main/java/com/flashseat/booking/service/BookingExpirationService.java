@@ -18,6 +18,8 @@ public class BookingExpirationService {
     private final BookingRepository bookingRepository;
     private final ShowSeatRepository showSeatRepository;
 
+    private final ShowReadCache cache;
+
     @Transactional
     public boolean expireBooking(Long bookingId) {
 
@@ -52,6 +54,7 @@ public class BookingExpirationService {
             );
         }
 
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(booking.getShowSeat().getShow().getId()));
         return true;
     }
 }

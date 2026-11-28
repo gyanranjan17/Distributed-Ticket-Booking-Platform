@@ -21,6 +21,8 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final ShowSeatRepository showSeatRepository;
 
+    private final ShowReadCache cache;
+
     @Transactional
     public BookingResponse createBooking(CreateBookingRequest request) {
 
@@ -53,6 +55,7 @@ public class BookingService {
         booking.setAmount(showSeat.getPrice());
 
         Booking savedBooking = bookingRepository.saveAndFlush(booking);
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(showSeat.getShow().getId()));
 
         // Step 5: Return the booking response
         return new BookingResponse(
@@ -97,6 +100,7 @@ public class BookingService {
                     "Failed to release seat for booking: " + bookingId
             );
         }
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(booking.getShowSeat().getShow().getId()));
     }
 
     @Transactional
@@ -131,6 +135,7 @@ public class BookingService {
                     "Failed to mark seat as booked: " + bookingId
             );
         }
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(booking.getShowSeat().getShow().getId()));
     }
 
     @Transactional(readOnly = true)
