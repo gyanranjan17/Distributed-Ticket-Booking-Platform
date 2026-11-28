@@ -236,4 +236,49 @@ class BookingIntegrationTest {
     }
 
 
+
+    @Autowired
+    private com.flashseat.booking.service.PaymentEventService paymentEventService;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    private com.flashseat.booking.event.PaymentSucceededEvent paymentEvent(BigDecimal amount) {
+        return new com.flashseat.booking.event.PaymentSucceededEvent(
+                java.util.UUID.randomUUID(), "PaymentSucceeded", 1, java.time.Instant.now(),
+                bookingId, bookingId, amount, "TXN-" + bookingId);
+    }
+
+    @Test
+    void paymentEventConfirmsBookingAndIgnoresDuplicate() {
+        var event = paymentEvent(new BigDecimal("500.00"));
+        paymentEventService.process(event);
+        paymentEventService.process(event);
+        paymentEventService.process(paymentEvent(new BigDecimal("500.00")));
+        assertEquals(BookingStatus.CONFIRMED, bookingRepository.findById(bookingId).orElseThrow().getStatus());
+        assertEquals(SeatStatus.BOOKED, showSeatRepository.findById(showSeatId).orElseThrow().getStatus());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM processed_payment_events WHERE booking_id = ?", Integer.class, bookingId));
+    }
+
+    @Test
+    void incorrectAmountRequiresRefund() {
+        paymentEventService.process(paymentEvent(new BigDecimal("499.00")));
+        assertEquals(BookingStatus.PENDING, bookingRepository.findById(bookingId).orElseThrow().getStatus());
+        assertEquals("REFUND_REQUIRED", jdbc.queryForObject("SELECT outcome FROM processed_payment_events WHERE booking_id = ?", String.class, bookingId));
+    }
+
+    @Test
+    void expiredBookingRequiresRefund() {
+        jdbc.update("UPDATE bookings SET expires_at = ? WHERE id = ?", LocalDateTime.now().minusMinutes(1), bookingId);
+        paymentEventService.process(paymentEvent(new BigDecimal("500.00")));
+        assertEquals("REFUND_REQUIRED", jdbc.queryForObject("SELECT outcome FROM processed_payment_events WHERE booking_id = ?", String.class, bookingId));
+    }
+
+    @Test
+    void seatFailureRollsBackInboxAndBooking() {
+        jdbc.update("UPDATE show_seats SET status = 'AVAILABLE' WHERE id = ?", showSeatId);
+        assertThrows(IllegalStateException.class, () -> paymentEventService.process(paymentEvent(new BigDecimal("500.00"))));
+        assertEquals(BookingStatus.PENDING, bookingRepository.findById(bookingId).orElseThrow().getStatus());
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM processed_payment_events WHERE booking_id = ?", Integer.class, bookingId));
+    }
 }
