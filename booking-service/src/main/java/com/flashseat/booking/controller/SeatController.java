@@ -1,12 +1,12 @@
-
 package com.flashseat.booking.controller;
 
-import com.flashseat.booking.dto.*;
+import com.flashseat.booking.dto.AddShowSeatRequest;
+import com.flashseat.booking.dto.CreateSeatRequest;
+import com.flashseat.booking.dto.SeatResponse;
+import com.flashseat.booking.dto.ShowSeatResponse;
 import com.flashseat.booking.service.SeatService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

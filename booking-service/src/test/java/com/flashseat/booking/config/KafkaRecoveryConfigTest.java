@@ -2,6 +2,7 @@ package com.flashseat.booking.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.util.backoff.BackOffExecution;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class KafkaRecoveryConfigTest {

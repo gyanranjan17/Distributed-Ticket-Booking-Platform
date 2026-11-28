@@ -1,27 +1,27 @@
 package com.flashseat.booking.service;
 
-import com.flashseat.booking.repository.BookingRepository;
-import com.flashseat.booking.repository.ShowSeatRepository;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import com.flashseat.booking.entity.Booking;
 import com.flashseat.booking.entity.BookingStatus;
 import com.flashseat.booking.entity.SeatStatus;
 import com.flashseat.booking.entity.ShowSeat;
+import com.flashseat.booking.repository.BookingRepository;
+import com.flashseat.booking.repository.ShowSeatRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
+
 @ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
 
@@ -267,7 +267,6 @@ class BookingServiceTest {
                         SeatStatus.BOOKED
                 );
     }
-
 
 
 }

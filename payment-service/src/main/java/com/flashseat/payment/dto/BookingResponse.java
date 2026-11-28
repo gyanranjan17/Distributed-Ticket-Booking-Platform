@@ -11,4 +11,5 @@ public record BookingResponse(
         BigDecimal amount,
         LocalDateTime createdAt,
         LocalDateTime expiresAt
-) {}
+) {
+}

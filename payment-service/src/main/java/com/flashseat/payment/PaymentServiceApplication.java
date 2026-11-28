@@ -8,10 +8,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class PaymentServiceApplication {
 
-	public static void main(String[] args) {
-		SpringApplication
-				.run(PaymentServiceApplication.class, args);
-		System.out.println("Payment Service started");
-	}
+    public static void main(String[] args) {
+        SpringApplication
+                .run(PaymentServiceApplication.class, args);
+        System.out.println("Payment Service started");
+    }
 
 }

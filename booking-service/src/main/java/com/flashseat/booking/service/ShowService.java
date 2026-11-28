@@ -9,11 +9,11 @@ import com.flashseat.booking.repository.EventRepository;
 import com.flashseat.booking.repository.ShowRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.time.Duration;
-import tools.jackson.core.type.TypeReference;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
+
+import java.time.Duration;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,15 +27,15 @@ public class ShowService {
     public ShowResponse createShow(
             Long eventId,
             CreateShowRequest request
-    ){
+    ) {
         // Check whether the event exists
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(()-> new ResourceNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Event not found with id: " + eventId
                 ));
 
         // Validate show timings
-        if(!request.getEndTime().isAfter(request.getStartTime())){
+        if (!request.getEndTime().isAfter(request.getStartTime())) {
             throw new IllegalArgumentException(
                     "End time must be after start time"
             );
@@ -56,13 +56,14 @@ public class ShowService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShowResponse> getShowsByEventId(Long eventId){
+    public List<ShowResponse> getShowsByEventId(Long eventId) {
         return cache.read(ShowReadCache.showsKey(eventId), Duration.ofMinutes(5),
-                new TypeReference<List<ShowResponse>>() {}, () -> loadShows(eventId));
+                new TypeReference<List<ShowResponse>>() {
+                }, () -> loadShows(eventId));
     }
 
-    private List<ShowResponse> loadShows(Long eventId){
-        if(!eventRepository.existsById(eventId)){
+    private List<ShowResponse> loadShows(Long eventId) {
+        if (!eventRepository.existsById(eventId)) {
             throw new ResourceNotFoundException(
                     "Event not found with id: " + eventId
             );
@@ -73,7 +74,7 @@ public class ShowService {
                 .toList();
     }
 
-    private ShowResponse mapToResponse(Show show){
+    private ShowResponse mapToResponse(Show show) {
         return new ShowResponse(
                 show.getId(),
                 show.getEvent().getId(),

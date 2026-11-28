@@ -15,4 +15,5 @@ public record PaymentResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 
-) {}
+) {
+}

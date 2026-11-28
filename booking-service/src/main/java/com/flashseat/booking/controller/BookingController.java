@@ -4,12 +4,8 @@ import com.flashseat.booking.dto.BookingResponse;
 import com.flashseat.booking.dto.CreateBookingRequest;
 import com.flashseat.booking.service.BookingService;
 import com.flashseat.booking.service.SeatAdmissionLock;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +24,7 @@ public class BookingController {
             @Valid @RequestBody CreateBookingRequest request,
             @RequestHeader(value = "X-Admission-Token", required = false) java.util.UUID token) {
 
+        com.flashseat.booking.config.Identity.requireOwner(request.getUserId());
         waitingRoom.authorize(request.getShowSeatId(), request.getUserId(), token);
 
         BookingResponse response =
@@ -43,6 +40,8 @@ public class BookingController {
     public ResponseEntity<Void> cancelBooking(
             @PathVariable Long bookingId) {
 
+        if (com.flashseat.booking.config.Identity.token() != null)
+            com.flashseat.booking.config.Identity.requireOwner(bookingService.getBookingById(bookingId).getUserId());
         bookingService.cancelBooking(bookingId);
 
         return ResponseEntity.noContent().build();
@@ -53,6 +52,7 @@ public class BookingController {
             @PathVariable Long bookingId) {
         BookingResponse response = bookingService.
                 getBookingById(bookingId);
+        com.flashseat.booking.config.Identity.requireOwner(response.getUserId());
         return ResponseEntity.ok(response);
     }
 

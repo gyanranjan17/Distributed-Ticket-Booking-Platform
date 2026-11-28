@@ -2,12 +2,14 @@ package com.flashseat.booking.service;
 
 import com.flashseat.booking.dto.BookingResponse;
 import com.flashseat.booking.dto.CreateBookingRequest;
-import com.flashseat.booking.entity.*;
+import com.flashseat.booking.entity.Booking;
+import com.flashseat.booking.entity.BookingStatus;
+import com.flashseat.booking.entity.SeatStatus;
+import com.flashseat.booking.entity.ShowSeat;
+import com.flashseat.booking.exception.BookingNotFoundException;
 import com.flashseat.booking.exception.ResourceNotFoundException;
 import com.flashseat.booking.repository.BookingRepository;
 import com.flashseat.booking.repository.ShowSeatRepository;
-import com.flashseat.booking.exception.BookingNotFoundException;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -148,6 +150,7 @@ public class BookingService {
 
         return mapToResponse(booking);
     }
+
     private BookingResponse mapToResponse(Booking booking) {
 
         return new BookingResponse(

@@ -21,15 +21,15 @@ public class RefundService {
             throw new IllegalArgumentException("Invalid refund request");
         }
         var valid = jdbc.query("""
-            SELECT id FROM payments WHERE id = ? AND booking_id = ? AND amount = ?
-                AND transaction_id = ? AND status = 'SUCCESS' FOR UPDATE
-            """, (rs, n) -> rs.getLong(1), event.paymentId(), event.bookingId(), event.amount(), event.transactionId());
+                SELECT id FROM payments WHERE id = ? AND booking_id = ? AND amount = ?
+                    AND transaction_id = ? AND status = 'SUCCESS' FOR UPDATE
+                """, (rs, n) -> rs.getLong(1), event.paymentId(), event.bookingId(), event.amount(), event.transactionId());
         if (valid.isEmpty()) throw new IllegalArgumentException("Refund does not match a successful payment");
         // Local simulation only: the durable record is the simulated refund effect.
         jdbc.update("""
-            INSERT INTO refunds (payment_id, request_event_id, booking_id, amount, refund_reference, status)
-            VALUES (?, ?, ?, ?, ?, 'SUCCESS') ON CONFLICT (payment_id) DO NOTHING
-            """, event.paymentId(), event.eventId(), event.bookingId(), event.amount(),
-            "SIM-REFUND-" + event.paymentId());
+                        INSERT INTO refunds (payment_id, request_event_id, booking_id, amount, refund_reference, status)
+                        VALUES (?, ?, ?, ?, ?, 'SUCCESS') ON CONFLICT (payment_id) DO NOTHING
+                        """, event.paymentId(), event.eventId(), event.bookingId(), event.amount(),
+                "SIM-REFUND-" + event.paymentId());
     }
 }

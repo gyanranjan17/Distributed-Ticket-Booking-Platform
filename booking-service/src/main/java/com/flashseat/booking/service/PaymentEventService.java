@@ -16,16 +16,16 @@ public class PaymentEventService {
     public void process(PaymentSucceededEvent event) {
         validate(event);
         int inserted = jdbc.update("""
-                INSERT INTO processed_payment_events
-                    (event_id, payment_id, booking_id, amount, transaction_id, outcome)
-                VALUES (?, ?, ?, ?, ?, 'RECEIVED') ON CONFLICT DO NOTHING
-                """, event.eventId(), event.paymentId(), event.bookingId(),
+                        INSERT INTO processed_payment_events
+                            (event_id, payment_id, booking_id, amount, transaction_id, outcome)
+                        VALUES (?, ?, ?, ?, ?, 'RECEIVED') ON CONFLICT DO NOTHING
+                        """, event.eventId(), event.paymentId(), event.bookingId(),
                 event.amount(), event.transactionId());
         if (inserted == 0) {
             Integer matches = jdbc.queryForObject("""
-                    SELECT count(*) FROM processed_payment_events
-                    WHERE payment_id = ? AND booking_id = ? AND amount = ? AND transaction_id = ?
-                    """, Integer.class, event.paymentId(), event.bookingId(),
+                            SELECT count(*) FROM processed_payment_events
+                            WHERE payment_id = ? AND booking_id = ? AND amount = ? AND transaction_id = ?
+                            """, Integer.class, event.paymentId(), event.bookingId(),
                     event.amount(), event.transactionId());
             if (matches == null || matches != 1) {
                 throw new IllegalArgumentException("Conflicting payment event: " + event.eventId());

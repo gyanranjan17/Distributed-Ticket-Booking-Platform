@@ -41,9 +41,9 @@ services:
     container_name: flashseat-redis
     ports:
       - "127.0.0.1:6379:6379"
-    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    command: [ "redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction" ]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 3s
       retries: 5

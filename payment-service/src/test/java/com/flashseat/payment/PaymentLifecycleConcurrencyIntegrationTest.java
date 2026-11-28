@@ -8,31 +8,24 @@ import com.flashseat.payment.entity.PaymentStatus;
 import com.flashseat.payment.gateway.GatewayPaymentStatus;
 import com.flashseat.payment.repository.PaymentRepository;
 import com.flashseat.payment.service.PaymentService;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.IntFunction;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 @Testcontainers
 class PaymentLifecycleConcurrencyIntegrationTest {

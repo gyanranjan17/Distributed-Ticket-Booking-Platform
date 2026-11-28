@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.UUID;
 
 @RestController
@@ -13,9 +14,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WaitingRoomController {
     private final WaitingRoom waitingRoom;
-    public record JoinRequest(@NotNull @Positive Long userId, @NotNull UUID token) {}
+
+    public record JoinRequest(@NotNull @Positive Long userId, @NotNull UUID token) {
+    }
+
     @PostMapping
     public WaitingRoom.Admission join(@PathVariable long showId, @Valid @RequestBody JoinRequest request) {
-        return waitingRoom.join(showId,request.userId(),request.token());
+        com.flashseat.booking.config.Identity.requireOwner(request.userId());
+        return waitingRoom.join(showId, request.userId(), request.token());
     }
 }

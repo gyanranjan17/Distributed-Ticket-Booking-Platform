@@ -24,6 +24,7 @@ public class PaymentEventListener {
         }
         paymentEventService.process(event);
     }
+
     private PaymentSucceededEvent parse(String payload) {
         try {
             return objectMapper.readValue(payload, PaymentSucceededEvent.class);

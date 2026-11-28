@@ -1,7 +1,6 @@
-
 import requests
-from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 BOOKING_URL = "http://localhost:8080/api/bookings"
 

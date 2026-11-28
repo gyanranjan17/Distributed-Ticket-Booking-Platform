@@ -7,8 +7,8 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.util.List;
@@ -36,8 +36,13 @@ public class ShowReadCache {
         this.enabled = enabled;
     }
 
-    public static String showsKey(Long eventId) { return "flashseat:cache:shows:" + eventId; }
-    public static String seatsKey(Long showId) { return "flashseat:cache:seats:" + showId; }
+    public static String showsKey(Long eventId) {
+        return "flashseat:cache:shows:" + eventId;
+    }
+
+    public static String seatsKey(Long showId) {
+        return "flashseat:cache:seats:" + showId;
+    }
 
     public <T> T read(String key, Duration ttl, TypeReference<T> type, Supplier<T> loader) {
         if (!enabled) return loader.get();
@@ -73,7 +78,8 @@ public class ShowReadCache {
             throw new IllegalStateException("Cache invalidation requires an active transaction");
         }
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override public void afterCommit() {
+            @Override
+            public void afterCommit() {
                 try {
                     redis.delete(key);
                 } catch (RuntimeException ex) {

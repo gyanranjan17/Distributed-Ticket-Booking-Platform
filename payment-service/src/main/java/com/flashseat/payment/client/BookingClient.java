@@ -21,6 +21,10 @@ public class BookingClient {
         try {
             BookingResponse response = bookingRestClient.get()
                     .uri("/api/bookings/{bookingId}", bookingId)
+                    .headers(h -> {
+                        var token = com.flashseat.payment.config.Identity.token();
+                        if (token != null) h.setBearerAuth(token.getToken().getTokenValue());
+                    })
                     .retrieve()
                     .body(BookingResponse.class);
 
@@ -34,6 +38,8 @@ public class BookingClient {
 
             return response;
 
+        } catch (HttpClientErrorException.Forbidden ex) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "Not your booking");
         } catch (HttpClientErrorException.NotFound ex) {
             throw new BookingNotFoundException(bookingId);
 

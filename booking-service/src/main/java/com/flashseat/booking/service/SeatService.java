@@ -1,21 +1,24 @@
-
 package com.flashseat.booking.service;
 
 import com.flashseat.booking.dto.AddShowSeatRequest;
 import com.flashseat.booking.dto.CreateSeatRequest;
 import com.flashseat.booking.dto.SeatResponse;
 import com.flashseat.booking.dto.ShowSeatResponse;
-import com.flashseat.booking.entity.*;
+import com.flashseat.booking.entity.Seat;
+import com.flashseat.booking.entity.SeatStatus;
+import com.flashseat.booking.entity.Show;
+import com.flashseat.booking.entity.ShowSeat;
 import com.flashseat.booking.exception.ResourceNotFoundException;
-import com.flashseat.booking.repository.*;
-
+import com.flashseat.booking.repository.SeatRepository;
+import com.flashseat.booking.repository.ShowRepository;
+import com.flashseat.booking.repository.ShowSeatRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.time.Duration;
 import tools.jackson.core.type.TypeReference;
+
+import java.time.Duration;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -90,7 +93,8 @@ public class SeatService {
     @Transactional(readOnly = true)
     public List<ShowSeatResponse> getSeatsByShowId(Long showId) {
         return cache.read(ShowReadCache.seatsKey(showId), Duration.ofSeconds(10),
-                new TypeReference<List<ShowSeatResponse>>() {}, () -> loadSeats(showId));
+                new TypeReference<List<ShowSeatResponse>>() {
+                }, () -> loadSeats(showId));
     }
 
     private List<ShowSeatResponse> loadSeats(Long showId) {

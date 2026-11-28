@@ -1,11 +1,10 @@
-
 package com.flashseat.booking.dto;
 
 import com.flashseat.booking.entity.SeatStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
