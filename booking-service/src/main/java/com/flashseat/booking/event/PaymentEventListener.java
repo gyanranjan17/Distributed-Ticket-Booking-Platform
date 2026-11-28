@@ -18,10 +18,17 @@ public class PaymentEventListener {
 
     @KafkaListener(topics = "payment-events")
     public void consume(String payload, @Header(KafkaHeaders.RECEIVED_KEY) String key) {
-        PaymentSucceededEvent event = objectMapper.readValue(payload, PaymentSucceededEvent.class);
-        if (event.bookingId() == null || !event.bookingId().toString().equals(key)) {
+        PaymentSucceededEvent event = parse(payload);
+        if (event == null || event.bookingId() == null || !event.bookingId().toString().equals(key)) {
             throw new IllegalArgumentException("Payment event key does not match booking ID");
         }
         paymentEventService.process(event);
+    }
+    private PaymentSucceededEvent parse(String payload) {
+        try {
+            return objectMapper.readValue(payload, PaymentSucceededEvent.class);
+        } catch (tools.jackson.core.JacksonException ex) {
+            throw new IllegalArgumentException("Invalid event JSON", ex);
+        }
     }
 }
