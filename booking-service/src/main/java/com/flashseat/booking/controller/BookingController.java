@@ -3,6 +3,7 @@ package com.flashseat.booking.controller;
 import com.flashseat.booking.dto.BookingResponse;
 import com.flashseat.booking.dto.CreateBookingRequest;
 import com.flashseat.booking.service.BookingService;
+import com.flashseat.booking.service.SeatAdmissionLock;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -19,13 +20,15 @@ import org.springframework.web.bind.annotation.*;
 public class BookingController {
 
     private final BookingService bookingService;
+    private final SeatAdmissionLock seatAdmissionLock;
 
     @PostMapping
     public ResponseEntity<BookingResponse> createBooking(
             @Valid @RequestBody CreateBookingRequest request) {
 
         BookingResponse response =
-                bookingService.createBooking(request);
+                seatAdmissionLock.execute(request.getShowSeatId(),
+                        () -> bookingService.createBooking(request));
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
