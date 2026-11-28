@@ -19,6 +19,9 @@ public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
       Long seatId
     );
 
+    @Query("select ss.show.id from ShowSeat ss where ss.id = :seatId")
+    Optional<Long> findShowId(@Param("seatId") Long seatId);
+
     @Modifying
     @Query("""
     UPDATE ShowSeat ss

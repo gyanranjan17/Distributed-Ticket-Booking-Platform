@@ -21,10 +21,14 @@ public class BookingController {
 
     private final BookingService bookingService;
     private final SeatAdmissionLock seatAdmissionLock;
+    private final com.flashseat.booking.service.WaitingRoom waitingRoom;
 
     @PostMapping
     public ResponseEntity<BookingResponse> createBooking(
-            @Valid @RequestBody CreateBookingRequest request) {
+            @Valid @RequestBody CreateBookingRequest request,
+            @RequestHeader(value = "X-Admission-Token", required = false) java.util.UUID token) {
+
+        waitingRoom.authorize(request.getShowSeatId(), request.getUserId(), token);
 
         BookingResponse response =
                 seatAdmissionLock.execute(request.getShowSeatId(),
