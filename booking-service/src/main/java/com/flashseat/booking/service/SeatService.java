@@ -56,6 +56,7 @@ public class SeatService {
                         new ResourceNotFoundException(
                                 "Show not found: " + showId));
 
+        AdminIdentity.requireOwner(show.getCreatorId());
         Seat seat = seatRepository.findById(request.getSeatId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException(

@@ -34,6 +34,8 @@ public class ShowService {
                         "Event not found with id: " + eventId
                 ));
 
+        AdminIdentity.requireOwner(event.getCreatorId());
+
         // Validate show timings
         if (!request.getEndTime().isAfter(request.getStartTime())) {
             throw new IllegalArgumentException(
@@ -44,6 +46,7 @@ public class ShowService {
         //Create the show entity
         Show show = new Show();
         show.setEvent(event);
+        show.setCreatorId(AdminIdentity.current());
         show.setStartTime(request.getStartTime());
         show.setEndTime(request.getEndTime());
 

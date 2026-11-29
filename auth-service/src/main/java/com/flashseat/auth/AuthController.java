@@ -94,6 +94,56 @@ public class AuthController {
         return issue(u);
     }
 
+    public record BrowserTokens(long userId, String accessToken, long expiresIn) {}
+
+    private BrowserTokens browser(Tokens tokens, jakarta.servlet.http.HttpServletResponse response) {
+        cookie(response, tokens.refreshToken(), 604800);
+        return new BrowserTokens(tokens.userId(), tokens.accessToken(), tokens.expiresIn());
+    }
+
+    @Value("${flashseat.cookie.secure:true}")
+    private boolean secureCookie;
+
+    private void cookie(jakarta.servlet.http.HttpServletResponse response, String value, long age) {
+        response.addHeader("Set-Cookie", org.springframework.http.ResponseCookie.from("flashseat_refresh", value)
+                .httpOnly(true).secure(secureCookie).sameSite("Strict").path("/api/auth/browser").maxAge(age).build().toString());
+    }
+
+    private void browserGuard(String marker) {
+        if (!"1".equals(marker)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    @PostMapping("/browser/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public BrowserTokens browserRegister(@Valid @RequestBody Credentials c, @RequestHeader("X-Flashseat-Session") String marker, jakarta.servlet.http.HttpServletResponse response) {
+        browserGuard(marker);
+        return browser(register(c), response);
+    }
+
+    @PostMapping("/browser/login")
+    @Transactional
+    public BrowserTokens browserLogin(@Valid @RequestBody Credentials c, @RequestHeader("X-Flashseat-Session") String marker, jakarta.servlet.http.HttpServletResponse response) {
+        browserGuard(marker);
+        return browser(login(c), response);
+    }
+
+    @PostMapping("/browser/refresh")
+    @Transactional
+    public BrowserTokens browserRefresh(@CookieValue(name="flashseat_refresh", required=false) String token, @RequestHeader("X-Flashseat-Session") String marker, jakarta.servlet.http.HttpServletResponse response) {
+        browserGuard(marker);
+        if (token == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        return browser(refresh(new Refresh(token)), response);
+    }
+
+    @PostMapping("/browser/logout")
+    @Transactional
+    public void browserLogout(@CookieValue(name="flashseat_refresh", required=false) String token, @RequestHeader("X-Flashseat-Session") String marker, jakarta.servlet.http.HttpServletResponse response) {
+        browserGuard(marker);
+        if (token != null) db.update("DELETE FROM refresh_tokens WHERE token_hash=?", hash(token));
+        cookie(response, "", 0);
+    }
+
     private Tokens issue(User u) {
         Instant now = Instant.now();
         try {

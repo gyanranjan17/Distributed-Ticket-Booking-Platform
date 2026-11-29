@@ -20,6 +20,7 @@ public class EventService {
     public EventResponse createEvent(CreateEventRequest request) {
         Event event = new Event();
 
+        event.setCreatorId(AdminIdentity.current());
         event.setName(request.getName());
         event.setVenue(request.getVenue());
         event.setTotalSeats(request.getTotalSeats());

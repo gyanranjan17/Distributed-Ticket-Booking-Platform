@@ -29,7 +29,7 @@ public class SecurityConfig {
         roles.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
-        return http.authorizeHttpRequests(a -> a.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll()
+        return http.authorizeHttpRequests(a -> a.dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/events/**", "/api/seats", "/api/shows/*/seats").hasRole("ADMIN")
                 .requestMatchers("/api/bookings/**", "/api/shows/*/waiting-room").authenticated().anyRequest().denyAll()).oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
     }

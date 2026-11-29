@@ -19,9 +19,18 @@ public class SecurityConfig {
     SecurityFilterChain security(HttpSecurity http, @Value("${flashseat.security.enabled:true}") boolean enabled) throws Exception {
         http.cors(c -> c.configurationSource(request -> {
             var config = new org.springframework.web.cors.CorsConfiguration();
-            config.setAllowedOrigins(java.util.List.of("http://localhost:3000"));
+            config.setAllowedOrigins(java.util.List.of("http://localhost:3000"));config.setAllowedOrigins(java.util.List.of(
+                    "http://localhost:3000",
+                    "http://192.168.31.244:3000"
+            ));
             config.setAllowedMethods(java.util.List.of("GET", "POST", "PATCH", "OPTIONS"));
-            config.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type", "X-Admission-Token"));
+            config.setAllowedHeaders(java.util.List.of(
+                    "Authorization",
+                    "Content-Type",
+                    "X-Admission-Token",
+                    "X-Flashseat-Session"
+            ));
+            config.setAllowCredentials(true);
             return config;
         }));
         http.csrf(c -> c.disable()).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
@@ -31,10 +40,7 @@ public class SecurityConfig {
         roles.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
-        return http.authorizeHttpRequests(a -> a.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll()
-                .requestMatchers("/api/payments/callback").denyAll()
-                .requestMatchers("/api/**").authenticated().anyRequest().denyAll()).oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
+        return http.authorizeHttpRequests(a -> a.dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers(org.springframework.http.HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/browser/**").permitAll().requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll().requestMatchers("/api/payments/callback").denyAll().requestMatchers("/api/**").authenticated().anyRequest().denyAll()).oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
     }
 
     @Bean
