@@ -90,6 +90,7 @@ public class WaitingRoom {
         limit("join");
         if (!shows.existsById(showId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Show not found");
         long result = run(showId, userId, token, "join");
+        io.micrometer.core.instrument.Metrics.counter("flashseat.waiting.poll", "outcome", result == 0 ? "admitted" : "waiting").increment();
         return new Admission(result == 0 ? "ADMITTED" : "WAITING", result);
     }
 

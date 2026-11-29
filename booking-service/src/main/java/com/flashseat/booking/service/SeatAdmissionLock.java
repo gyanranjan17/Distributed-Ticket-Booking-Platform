@@ -40,12 +40,15 @@ public class SeatAdmissionLock {
         try {
             acquired = redis.opsForValue().setIfAbsent(key, token, TTL);
         } catch (DataAccessException ex) {
+            io.micrometer.core.instrument.Metrics.counter("flashseat.seat.lock", "outcome", "fallback").increment();
             log.warn("Redis seat lock unavailable; using PostgreSQL guard: {}", ex.getClass().getSimpleName());
             return operation.get();
         }
         if (!Boolean.TRUE.equals(acquired)) {
+            io.micrometer.core.instrument.Metrics.counter("flashseat.seat.lock", "outcome", "contended").increment();
             throw new IllegalStateException("Seat reservation is in progress; please retry");
         }
+        io.micrometer.core.instrument.Metrics.counter("flashseat.seat.lock", "outcome", "acquired").increment();
         try {
             return operation.get();
         } finally {

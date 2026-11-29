@@ -16,7 +16,8 @@ import org.springframework.security.oauth2.server.resource.authentication.*;
 @Configuration
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain security(HttpSecurity http, @Value("${flashseat.security.enabled:true}") boolean enabled) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, @Value("${flashseat.security.enabled:true}") boolean enabled,
+            @Value("${FLASHSEAT_METRICS_PASSWORD:}") String metricsPassword) throws Exception {
         http.cors(c -> c.configurationSource(request -> {
             var config = new org.springframework.web.cors.CorsConfiguration();
             config.setAllowedOrigins(java.util.List.of("http://localhost:3000"));config.setAllowedOrigins(java.util.List.of(
@@ -40,7 +41,15 @@ public class SecurityConfig {
         roles.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
-        return http.authorizeHttpRequests(a -> a.dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers(org.springframework.http.HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/browser/**").permitAll().requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll().requestMatchers("/api/payments/callback").denyAll().requestMatchers("/api/**").authenticated().anyRequest().denyAll()).oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
+        return http.authorizeHttpRequests(a -> a .requestMatchers("/actuator/health", "/actuator/prometheus").access((authentication, context) -> {
+                    String expected = "Basic " + java.util.Base64.getEncoder().encodeToString(
+                            ("metrics:" + metricsPassword).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    String actual = context.getRequest().getHeader("Authorization");
+                    return new org.springframework.security.authorization.AuthorizationDecision(
+                            !metricsPassword.isBlank() && actual != null && java.security.MessageDigest.isEqual(
+                                    expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                                    actual.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                }).dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers(org.springframework.http.HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/browser/**").permitAll().requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll().requestMatchers("/api/payments/callback").denyAll().requestMatchers("/api/**").authenticated().anyRequest().denyAll()).oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
     }
 
     @Bean

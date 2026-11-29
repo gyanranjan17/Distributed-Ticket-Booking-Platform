@@ -21,7 +21,8 @@ import java.util.Base64;
 @Configuration
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain security(HttpSecurity http, @Value("${flashseat.security.enabled:true}") boolean enabled) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, @Value("${flashseat.security.enabled:true}") boolean enabled,
+            @Value("${FLASHSEAT_METRICS_PASSWORD:}") String metricsPassword) throws Exception {
         http.csrf(c -> c.disable()).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         if (!enabled) return http.authorizeHttpRequests(a -> a.anyRequest().permitAll()).build();
         JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
@@ -29,7 +30,15 @@ public class SecurityConfig {
         roles.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
-        return http.authorizeHttpRequests(a -> a.dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll()
+        return http.authorizeHttpRequests(a -> a .requestMatchers("/actuator/health", "/actuator/prometheus").access((authentication, context) -> {
+                    String expected = "Basic " + java.util.Base64.getEncoder().encodeToString(
+                            ("metrics:" + metricsPassword).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    String actual = context.getRequest().getHeader("Authorization");
+                    return new org.springframework.security.authorization.AuthorizationDecision(
+                            !metricsPassword.isBlank() && actual != null && java.security.MessageDigest.isEqual(
+                                    expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                                    actual.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                }).dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers(org.springframework.http.HttpMethod.GET, "/api/events/**", "/api/shows/*/seats").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/events/**", "/api/seats", "/api/shows/*/seats").hasRole("ADMIN")
                 .requestMatchers("/api/bookings/**", "/api/shows/*/waiting-room").authenticated().anyRequest().denyAll()).oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
     }
