@@ -1,3 +1,4 @@
+
 package com.flashseat.payment.config;
 
 import org.apache.kafka.clients.admin.NewTopic;
@@ -12,18 +13,54 @@ import org.springframework.util.backoff.ExponentialBackOff;
 
 @Configuration
 public class KafkaRecoveryConfig {
+
     @Bean
-    NewTopic consumerDeadLetterTopic() {
-        return TopicBuilder.name("booking-events.DLT").partitions(3).replicas(1).build();
+    NewTopic paymentEventsTopic() {
+        return TopicBuilder.name("payment-events")
+                .partitions(3)
+                .replicas(1)
+                .build();
     }
 
     @Bean
-    DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, String> template) {
-        var recoverer = new DeadLetterPublishingRecoverer(template,
-                (record, exception) -> new TopicPartition(record.topic() + ".DLT", record.partition()));
+    NewTopic bookingEventsTopic() {
+        return TopicBuilder.name("booking-events")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
+
+    @Bean
+    NewTopic consumerDeadLetterTopic() {
+        return TopicBuilder.name("booking-events.DLT")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
+
+    @Bean
+    DefaultErrorHandler kafkaErrorHandler(
+            KafkaTemplate<String, String> template) {
+
+        var recoverer = new DeadLetterPublishingRecoverer(
+                template,
+                (record, exception) -> new TopicPartition(
+                        record.topic() + ".DLT",
+                        record.partition()
+                )
+        );
+
         recoverer.setFailIfSendResultIsError(true);
-        var handler = new DefaultErrorHandler(recoverer, retryBackOff());
-        handler.addNotRetryableExceptions(IllegalArgumentException.class);
+
+        var handler = new DefaultErrorHandler(
+                recoverer,
+                retryBackOff()
+        );
+
+        handler.addNotRetryableExceptions(
+                IllegalArgumentException.class
+        );
+
         return handler;
     }
 
