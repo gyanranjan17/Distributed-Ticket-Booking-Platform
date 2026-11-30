@@ -1,0 +1,9 @@
+# Local load tests
+Run from repository root. Use disposable local databases, not production. Fixtures persist; tokens are sensitive and expire after 15 minutes. Prepare fresh fixtures before each suite; never share fixture.json. No backend files changed.
+
+1. `python load-testing/prepare.py --users 50 --runs 51 --seats 200`
+2. `MODE=read USERS=20 RATE=100 k6 run --summary-export load-testing/results/read-100.json load-testing/benchmark.js`
+3. `MODE=queue USERS=50 k6 run load-testing/benchmark.js` (default waiting-room settings; one join per user, not sustained polling).
+4. For isolated reservation contention only, restart Booking Service with `BOOKING_WAITING_ROOM_ENABLED=false` in its process environment, preserving dev,observability profiles. Do not expose this configuration to real users. `python load-testing/repeat.py --users 50 --runs 51`. Restore waiting room immediately afterward. Each round uses a fresh seat, requires exactly one 201 and all other responses 409, then checks PostgreSQL. Run only once per fixture. This verifies reservation rows, not paid ticket confirmation.
+5. Increase read rate progressively to 250, 500, 1000, 1500, recording each summary under a distinct name. Set MAX_VUS as needed; inspect dropped iterations and successful throughput. Repeat with `BOOKING_CACHE_ENABLED=false` on Booking Service only, same fixture and workload, then restore. Do not compare runs with different traffic or datasets. Cache hit and DB read counters are not yet instrumented; do not claim these ratios.
+6. For 5000 users, prepare fresh fixtures with --users 5000 and run queue mode progressively. Registration may take several minutes and early JWTs may expire; refresh/reissue tokens before large tests (not implemented here). Queue mode counts 429 separately; not evidence of 5000 successful reservations.
