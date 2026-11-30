@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   backend-tests:
-    name: Backend Tests
+    name: Backend Tests (${{ matrix.service }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -27,6 +27,25 @@ jobs:
           - booking-service
           - payment-service
           - gateway-service
+
+    # Integration tests expect Kafka at localhost:9092.
+    services:
+      kafka:
+        image: apache/kafka:4.1.1
+        ports:
+          - 9092:9092
+        env:
+          KAFKA_NODE_ID: 1
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+          KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+          KAFKA_NUM_PARTITIONS: 3
 
     steps:
       - name: Checkout
@@ -39,6 +58,22 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: ${{ matrix.service }}/pom.xml
+
+      - name: Wait for Kafka
+        shell: bash
+        run: |
+          for attempt in {1..60}; do
+            if (echo > /dev/tcp/127.0.0.1/9092) >/dev/null 2>&1; then
+              echo "Kafka port is accepting connections."
+              sleep 10
+              exit 0
+            fi
+            echo "Waiting for Kafka ($attempt/60)..."
+            sleep 2
+          done
+
+          echo "Kafka did not start within 120 seconds."
+          exit 1
 
       - name: Run Maven tests
         working-directory: ${{ matrix.service }}
