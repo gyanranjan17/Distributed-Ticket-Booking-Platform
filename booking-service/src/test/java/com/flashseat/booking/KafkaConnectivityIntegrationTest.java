@@ -40,8 +40,10 @@ class KafkaConnectivityIntegrationTest {
                     .names()
                     .get(10, TimeUnit.SECONDS);
 
-            assertTrue(topics.contains("payment-events"));
-            assertTrue(topics.contains("booking-events"));
+            assertTrue(
+                    topics.contains("payment-events.DLT"),
+                    "Booking Service should provision payment-events.DLT"
+            );
 
             System.out.println("Available Kafka topics: " + topics);
         }
