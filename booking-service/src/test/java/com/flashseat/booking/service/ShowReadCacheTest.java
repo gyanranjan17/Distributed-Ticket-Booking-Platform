@@ -3,6 +3,7 @@ package com.flashseat.booking.service;
 import com.flashseat.booking.dto.ShowSeatResponse;
 import com.flashseat.booking.entity.SeatStatus;
 import org.junit.jupiter.api.Test;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
@@ -23,7 +24,7 @@ class ShowReadCacheTest {
     @SuppressWarnings("unchecked")
     private final ValueOperations<String, String> values = mock(ValueOperations.class);
     private final JsonMapper mapper = JsonMapper.builder().build();
-    private final ShowReadCache cache = new ShowReadCache(redis, mapper, true);
+    private final ShowReadCache cache = new ShowReadCache(redis, mapper, true, new SimpleMeterRegistry());
     private final TypeReference<List<ShowSeatResponse>> type = new TypeReference<>() {
     };
     private final String key = ShowReadCache.seatsKey(1L);
@@ -50,6 +51,16 @@ class ShowReadCacheTest {
     }
 
     @Test
+    void competingReaderWaitsForFillWithoutDatabase() {
+        when(redis.opsForValue()).thenReturn(values);
+        when(values.get(key)).thenReturn("loading:other", mapper.writeValueAsString(data));
+        var result = cache.read(key, Duration.ofSeconds(10), type, () -> {
+            throw new AssertionError("Unexpected database read");
+        });
+        assertEquals(1L, result.getFirst().getId());
+    }
+
+    @Test
     void outageFallsBack() {
         when(redis.opsForValue()).thenThrow(new DataAccessResourceFailureException("offline"));
         assertSame(data, cache.read(key, Duration.ofSeconds(10), type, () -> data));
@@ -57,7 +68,7 @@ class ShowReadCacheTest {
 
     @Test
     void disabledSkipsRedis() {
-        var disabled = new ShowReadCache(redis, mapper, false);
+        var disabled = new ShowReadCache(redis, mapper, false, new SimpleMeterRegistry());
         assertSame(data, disabled.read(key, Duration.ofSeconds(10), type, () -> data));
         disabled.invalidateAfterCommit(key);
         verifyNoInteractions(redis);

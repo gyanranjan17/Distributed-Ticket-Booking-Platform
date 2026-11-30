@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
-    List<ShowSeat> findByShow_Id(Long showId);
+    @Query("select ss from ShowSeat ss join fetch ss.seat where ss.show.id = :showId")
+    List<ShowSeat> findByShow_Id(@Param("showId") Long showId);
 
     Optional<ShowSeat> findByShow_IdAndSeat_Id(
             Long showId,

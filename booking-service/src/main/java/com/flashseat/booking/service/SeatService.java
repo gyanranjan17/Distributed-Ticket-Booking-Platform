@@ -15,6 +15,8 @@ import com.flashseat.booking.repository.ShowSeatRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.type.TypeReference;
 
 import java.time.Duration;
@@ -29,6 +31,7 @@ public class SeatService {
     private final ShowSeatRepository showSeatRepository;
 
     private final ShowReadCache cache;
+    private final PlatformTransactionManager transactionManager;
 
     @Transactional
     public SeatResponse createSeat(CreateSeatRequest request) {
@@ -91,11 +94,14 @@ public class SeatService {
     }
 
 
-    @Transactional(readOnly = true)
     public List<ShowSeatResponse> getSeatsByShowId(Long showId) {
         return cache.read(ShowReadCache.seatsKey(showId), Duration.ofSeconds(10),
                 new TypeReference<List<ShowSeatResponse>>() {
-                }, () -> loadSeats(showId));
+                }, () -> {
+                    TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+                    transaction.setReadOnly(true);
+                    return transaction.execute(status -> loadSeats(showId));
+                });
     }
 
     private List<ShowSeatResponse> loadSeats(Long showId) {
