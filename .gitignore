@@ -46,3 +46,6 @@ __pycache__/
 /flashseat-history-cleanup
 /password-replacements.txt*.dump
 *.dump
+payment-service/.envnotepad
+ValidateKeys.java
+ValidateKeys.class
