@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 class KafkaConnectivityIntegrationTest {
 
@@ -34,10 +35,20 @@ class KafkaConnectivityIntegrationTest {
         try (AdminClient adminClient = AdminClient.create(
                 kafkaAdmin.getConfigurationProperties())) {
 
-            Set<String> topics = adminClient
-                    .listTopics()
-                    .names()
-                    .get(10, TimeUnit.SECONDS);
+            Set<String> topics = Set.of();
+
+            for (int attempt = 0; attempt < 10; attempt++) {
+                topics = adminClient.listTopics()
+                        .names()
+                        .get(10, TimeUnit.SECONDS);
+
+                if (topics.contains("payment-events")
+                        && topics.contains("booking-events")) {
+                    break;
+                }
+
+                Thread.sleep(1000);
+            };
 
             assertTrue(topics.contains("payment-events"));
             assertTrue(topics.contains("booking-events"));

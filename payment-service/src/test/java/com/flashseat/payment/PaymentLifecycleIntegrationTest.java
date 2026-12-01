@@ -1,23 +1,18 @@
 package com.flashseat.payment;
 
-import com.flashseat.payment.dto.InitiatePaymentRequest;
+import com.flashseat.payment.client.BookingClient;
 import com.flashseat.payment.dto.PaymentResponse;
 import com.flashseat.payment.entity.Payment;
 import com.flashseat.payment.entity.PaymentStatus;
 import com.flashseat.payment.repository.PaymentRepository;
 import com.flashseat.payment.service.PaymentService;
-import com.flashseat.payment.client.BookingClient;
-
 import jakarta.persistence.EntityNotFoundException;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -25,8 +20,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 @Testcontainers
 class PaymentLifecycleIntegrationTest {

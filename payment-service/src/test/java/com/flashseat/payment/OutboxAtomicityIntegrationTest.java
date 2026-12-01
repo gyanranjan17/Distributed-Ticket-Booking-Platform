@@ -25,6 +25,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 @Testcontainers
 class OutboxAtomicityIntegrationTest {
@@ -74,10 +75,10 @@ class OutboxAtomicityIntegrationTest {
         Payment payment = createPendingPayment();
 
         jdbcTemplate.execute("""
-            ALTER TABLE outbox_events
-            ADD CONSTRAINT test_reject_success_event
-            CHECK (event_type <> 'PaymentSucceeded')
-            """);
+                ALTER TABLE outbox_events
+                ADD CONSTRAINT test_reject_success_event
+                CHECK (event_type <> 'PaymentSucceeded')
+                """);
 
         try {
 
@@ -113,9 +114,9 @@ class OutboxAtomicityIntegrationTest {
         } finally {
 
             jdbcTemplate.execute("""
-                ALTER TABLE outbox_events
-                DROP CONSTRAINT IF EXISTS test_reject_success_event
-                """);
+                    ALTER TABLE outbox_events
+                    DROP CONSTRAINT IF EXISTS test_reject_success_event
+                    """);
         }
 
         // Verify that retrying after the failure succeeds.

@@ -13,12 +13,15 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class Show {
+    @Column(name = "creator_id")
+    private Long creatorId;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "event_id",nullable = false)
+    @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
     @Column(nullable = false)

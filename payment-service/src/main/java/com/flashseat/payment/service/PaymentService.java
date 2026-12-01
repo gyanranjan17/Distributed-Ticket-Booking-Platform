@@ -1,24 +1,24 @@
 package com.flashseat.payment.service;
 
 import com.flashseat.payment.client.BookingClient;
+import com.flashseat.payment.dto.BookingResponse;
 import com.flashseat.payment.dto.InitiatePaymentRequest;
+import com.flashseat.payment.dto.PaymentCallbackRequest;
 import com.flashseat.payment.dto.PaymentResponse;
 import com.flashseat.payment.entity.Payment;
 import com.flashseat.payment.entity.PaymentStatus;
-import com.flashseat.payment.repository.PaymentRepository;
-import com.flashseat.payment.dto.BookingResponse;
-import java.time.LocalDateTime;
-import org.hibernate.exception.ConstraintViolationException;
-import com.flashseat.payment.dto.PaymentCallbackRequest;
-import java.util.Objects;
-import jakarta.persistence.EntityNotFoundException;
-import com.flashseat.payment.gateway.PaymentGateway;
 import com.flashseat.payment.gateway.GatewayPaymentResult;
-
+import com.flashseat.payment.gateway.PaymentGateway;
+import com.flashseat.payment.repository.PaymentRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -32,6 +32,7 @@ public class PaymentService {
 
     public PaymentResponse initiatePayment(InitiatePaymentRequest request) {
 
+        if (com.flashseat.payment.config.Identity.token() != null) bookingClient.getBooking(request.bookingId());
         // First, check whether this request was already processed.
         Payment existingPayment = paymentRepository
                 .findByIdempotencyKey(request.idempotencyKey())
@@ -58,7 +59,7 @@ public class PaymentService {
 
             return mapToResponse(savedPayment);
 
-        }catch (DataIntegrityViolationException ex) {
+        } catch (DataIntegrityViolationException ex) {
 
             boolean duplicateIdempotencyKey =
                     isUniqueConstraintViolation(
@@ -266,6 +267,8 @@ public class PaymentService {
     }
 
     public PaymentResponse processPayment(Long paymentId) {
+        if (com.flashseat.payment.config.Identity.token() != null)
+            bookingClient.getBooking(paymentRepository.findById(paymentId).orElseThrow(() -> new EntityNotFoundException("Payment not found")).getBookingId());
 
         Payment payment = paymentRepository
                 .findById(paymentId)

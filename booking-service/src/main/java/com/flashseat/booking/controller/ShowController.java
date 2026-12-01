@@ -21,7 +21,7 @@ public class ShowController {
     public ResponseEntity<ShowResponse> createShow(
             @PathVariable Long eventId,
             @Valid @RequestBody CreateShowRequest request
-    ){
+    ) {
         ShowResponse response = showService.createShow(eventId, request);
         return ResponseEntity
                 .status(HttpStatus.CREATED)

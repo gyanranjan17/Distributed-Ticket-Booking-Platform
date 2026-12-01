@@ -17,9 +17,10 @@ import java.util.List;
 public class EventService {
     private final EventRepository eventRepository;
 
-    public EventResponse createEvent(CreateEventRequest request){
+    public EventResponse createEvent(CreateEventRequest request) {
         Event event = new Event();
 
+        event.setCreatorId(AdminIdentity.current());
         event.setName(request.getName());
         event.setVenue(request.getVenue());
         event.setTotalSeats(request.getTotalSeats());
@@ -30,14 +31,14 @@ public class EventService {
         return mapToResponse(savedEvent);
     }
 
-    public List<EventResponse> getAllEvents(){
+    public List<EventResponse> getAllEvents() {
         return eventRepository.findAll()
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
-    public EventResponse getEventById(Long id){
+    public EventResponse getEventById(Long id) {
         Event event = eventRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(

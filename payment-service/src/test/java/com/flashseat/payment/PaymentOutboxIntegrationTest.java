@@ -34,6 +34,7 @@ import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 @Testcontainers
 class PaymentOutboxIntegrationTest {

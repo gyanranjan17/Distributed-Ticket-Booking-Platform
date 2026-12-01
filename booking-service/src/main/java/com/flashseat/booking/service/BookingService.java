@@ -2,12 +2,14 @@ package com.flashseat.booking.service;
 
 import com.flashseat.booking.dto.BookingResponse;
 import com.flashseat.booking.dto.CreateBookingRequest;
-import com.flashseat.booking.entity.*;
+import com.flashseat.booking.entity.Booking;
+import com.flashseat.booking.entity.BookingStatus;
+import com.flashseat.booking.entity.SeatStatus;
+import com.flashseat.booking.entity.ShowSeat;
+import com.flashseat.booking.exception.BookingNotFoundException;
 import com.flashseat.booking.exception.ResourceNotFoundException;
 import com.flashseat.booking.repository.BookingRepository;
 import com.flashseat.booking.repository.ShowSeatRepository;
-import com.flashseat.booking.exception.BookingNotFoundException;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +22,8 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final ShowSeatRepository showSeatRepository;
+
+    private final ShowReadCache cache;
 
     @Transactional
     public BookingResponse createBooking(CreateBookingRequest request) {
@@ -53,6 +57,7 @@ public class BookingService {
         booking.setAmount(showSeat.getPrice());
 
         Booking savedBooking = bookingRepository.saveAndFlush(booking);
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(showSeat.getShow().getId()));
 
         // Step 5: Return the booking response
         return new BookingResponse(
@@ -97,6 +102,7 @@ public class BookingService {
                     "Failed to release seat for booking: " + bookingId
             );
         }
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(booking.getShowSeat().getShow().getId()));
     }
 
     @Transactional
@@ -131,6 +137,7 @@ public class BookingService {
                     "Failed to mark seat as booked: " + bookingId
             );
         }
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(booking.getShowSeat().getShow().getId()));
     }
 
     @Transactional(readOnly = true)
@@ -143,6 +150,7 @@ public class BookingService {
 
         return mapToResponse(booking);
     }
+
     private BookingResponse mapToResponse(Booking booking) {
 
         return new BookingResponse(

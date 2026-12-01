@@ -1,29 +1,25 @@
 package com.flashseat.booking.integration;
 
+import com.flashseat.booking.entity.*;
+import com.flashseat.booking.repository.*;
 import com.flashseat.booking.service.BookingService;
-import com.flashseat.booking.repository.BookingRepository;
-import com.flashseat.booking.repository.ShowSeatRepository;
-
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import com.flashseat.booking.entity.*;
-import com.flashseat.booking.repository.EventRepository;
-import com.flashseat.booking.repository.ShowRepository;
-import com.flashseat.booking.repository.SeatRepository;
-import static org.junit.jupiter.api.Assertions.*;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.junit.jupiter.api.BeforeEach;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 @Testcontainers
 class BookingIntegrationTest {
@@ -234,7 +230,6 @@ class BookingIntegrationTest {
                 showSeat.getStatus()
         );
     }
-
 
 
     @Autowired

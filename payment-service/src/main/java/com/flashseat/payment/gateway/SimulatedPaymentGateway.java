@@ -1,4 +1,3 @@
-
 package com.flashseat.payment.gateway;
 
 import org.springframework.stereotype.Component;
@@ -18,7 +17,8 @@ public class SimulatedPaymentGateway
     private record ProcessedPayment(
             BigDecimal amount,
             GatewayPaymentResult result
-    ) {}
+    ) {
+    }
 
     @Override
     public GatewayPaymentResult processPayment(

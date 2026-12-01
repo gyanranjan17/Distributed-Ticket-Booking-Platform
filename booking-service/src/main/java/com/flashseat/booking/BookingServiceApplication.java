@@ -8,13 +8,13 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class BookingServiceApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(
-				BookingServiceApplication.class, args
+    public static void main(String[] args) {
+        SpringApplication.run(
+                BookingServiceApplication.class, args
 
-		);
+        );
 
         System.out.println("Program Started successfully");
-	}
+    }
 
 }

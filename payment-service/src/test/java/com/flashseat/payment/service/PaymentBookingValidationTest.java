@@ -5,7 +5,6 @@ import com.flashseat.payment.dto.BookingResponse;
 import com.flashseat.payment.dto.InitiatePaymentRequest;
 import com.flashseat.payment.gateway.PaymentGateway;
 import com.flashseat.payment.repository.PaymentRepository;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -16,7 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class PaymentBookingValidationTest {

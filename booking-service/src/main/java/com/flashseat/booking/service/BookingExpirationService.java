@@ -1,10 +1,11 @@
 package com.flashseat.booking.service;
 
-import com.flashseat.booking.entity.*;
+import com.flashseat.booking.entity.Booking;
+import com.flashseat.booking.entity.BookingStatus;
+import com.flashseat.booking.entity.SeatStatus;
 import com.flashseat.booking.exception.ResourceNotFoundException;
 import com.flashseat.booking.repository.BookingRepository;
 import com.flashseat.booking.repository.ShowSeatRepository;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,8 @@ public class BookingExpirationService {
 
     private final BookingRepository bookingRepository;
     private final ShowSeatRepository showSeatRepository;
+
+    private final ShowReadCache cache;
 
     @Transactional
     public boolean expireBooking(Long bookingId) {
@@ -52,6 +55,7 @@ public class BookingExpirationService {
             );
         }
 
+        cache.invalidateAfterCommit(ShowReadCache.seatsKey(booking.getShowSeat().getShow().getId()));
         return true;
     }
 }

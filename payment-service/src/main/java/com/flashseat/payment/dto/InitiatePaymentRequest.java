@@ -19,4 +19,5 @@ public record InitiatePaymentRequest(
         @NotBlank
         String idempotencyKey
 
-) {}
+) {
+}

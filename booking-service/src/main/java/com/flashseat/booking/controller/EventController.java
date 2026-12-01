@@ -19,7 +19,7 @@ public class EventController {
     private final EventService eventService;
 
     @PostMapping
-    public ResponseEntity<EventResponse> createEvent(@Valid @RequestBody CreateEventRequest request){
+    public ResponseEntity<EventResponse> createEvent(@Valid @RequestBody CreateEventRequest request) {
 
         EventResponse createdEvent = eventService.createEvent(request);
         return ResponseEntity
@@ -28,12 +28,12 @@ public class EventController {
     }
 
     @GetMapping
-    public List<EventResponse> getAllEvents(){
+    public List<EventResponse> getAllEvents() {
         return eventService.getAllEvents();
     }
 
     @GetMapping("/{id}")
-    public EventResponse getEventId(@PathVariable Long id){
+    public EventResponse getEventId(@PathVariable Long id) {
         return eventService.getEventById(id);
     }
 }

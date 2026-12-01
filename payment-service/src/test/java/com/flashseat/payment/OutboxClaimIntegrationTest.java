@@ -1,9 +1,11 @@
 package com.flashseat.payment;
 
-import com.flashseat.payment.entity.*;
+import com.flashseat.payment.entity.OutboxEvent;
+import com.flashseat.payment.entity.OutboxStatus;
 import com.flashseat.payment.repository.OutboxEventRepository;
 import com.flashseat.payment.service.OutboxClaimService;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -11,21 +13,36 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+
 import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.test.context.TestPropertySource(properties = "flashseat.security.enabled=false")
 @SpringBootTest
 @Testcontainers
 class OutboxClaimIntegrationTest {
-    @Container @ServiceConnection
+    @Container
+    @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
-    @Autowired OutboxEventRepository repository;
-    @Autowired OutboxClaimService claims;
-    @Autowired JdbcTemplate jdbc;
+    @Autowired
+    OutboxEventRepository repository;
+    @Autowired
+    OutboxClaimService claims;
+    @Autowired
+    JdbcTemplate jdbc;
 
-    @BeforeEach void clean() { repository.deleteAllInBatch(); }
+    @BeforeEach
+    void clean() {
+        repository.deleteAllInBatch();
+    }
 
     private OutboxEvent insert() {
         OutboxEvent event = new OutboxEvent();
@@ -40,7 +57,8 @@ class OutboxClaimIntegrationTest {
         return repository.saveAndFlush(event);
     }
 
-    @Test void onlyOneWorkerClaimsAnEvent() throws Exception {
+    @Test
+    void onlyOneWorkerClaimsAnEvent() throws Exception {
         insert();
         try (var executor = Executors.newFixedThreadPool(8)) {
             var start = new CountDownLatch(1);
@@ -58,7 +76,8 @@ class OutboxClaimIntegrationTest {
         }
     }
 
-    @Test void expiredLeaseCanBeReclaimedAndOldTokenRejected() {
+    @Test
+    void expiredLeaseCanBeReclaimedAndOldTokenRejected() {
         insert();
         var first = claims.claimNext().orElseThrow();
         assertTrue(claims.claimNext().isEmpty());
@@ -75,7 +94,8 @@ class OutboxClaimIntegrationTest {
         assertNotNull(saved.getPublishedAt());
     }
 
-    @Test void retryReleasesClaimAndDelaysEligibility() {
+    @Test
+    void retryReleasesClaimAndDelaysEligibility() {
         insert();
         var event = claims.claimNext().orElseThrow();
         assertTrue(claims.retry(event, 60));
